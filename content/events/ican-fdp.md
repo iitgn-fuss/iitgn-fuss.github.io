@@ -7,6 +7,30 @@ url: "/ican-fdp/"
 aliases:
   - "/events/ican-fdp/"
 
+seo_title_suffix: "IIT Gandhinagar"
+nav_title: "ICAN FDP 2026"
+section_titles:
+  about: "About"
+  organizers: "Organizers"
+  structure: "Program Structure"
+  curriculum: "Program Curriculum"
+  why_participate: "Why Participate?"
+  who_can_apply: "Who Can Apply?"
+  registration: "Registration"
+  contact: "Contact Us"
+labels:
+  section_navigation: "Section Navigation"
+  back_to_top: "Back to top"
+  registration_deadline: "Registration Deadline:"
+  extended: "Extended"
+  dates: "Dates:"
+  platform: "Platform:"
+  mode: "Mode:"
+  location: "Location:"
+  format: "Format:"
+  certification_selection: "Certification & Selection:"
+  resources_support: "Resources & Support:"
+
 hero:
   title: "ICAN Faculty Development Program (FDP) on Cybersecurity"
   consortium: "Hosted this year at <a href=\"https://iitgn.ac.in/\" target=\"_blank\" rel=\"noopener noreferrer\"><strong class=\"host-highlight\">IIT Gandhinagar</strong></a>."
@@ -50,7 +74,7 @@ organizers:
 structure:
   phase1:
     title: "Phase 1: Online (Precursor Phase)"
-    dates: "1st – 6th December 2026"
+    dates: "6th – 10th December 2026"
     summary: "Open to all registered faculty members. It serves as both a knowledge-building stage and a selection round for the residential phase."
     format:
       - "Expert-led lectures (2 hours each)"
@@ -95,8 +119,9 @@ registration:
   btn_text: "Register"
   link: "https://events.iitgn.ac.in/apply/application_ican26.php?eventid=20112026"
   previous_deadline: "Saturday, 28th November 2026"
-  deadline: "Monday, 30th November 2026"
+  deadline: "Saturday, 5th December 2026"
 
 contact:
+  prompt: "For any questions or clarifications, feel free to reach out to us at"
   email: "abhishek.b@iitgn.ac.in"
 ---

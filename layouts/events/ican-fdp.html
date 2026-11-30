@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="color-scheme" content="light">
   
-  <title>{{ .Title }} | IIT Gandhinagar</title>
+  <title>{{ .Title }} | {{ .Params.seo_title_suffix | default .Site.Title }}</title>
   <meta name="description" content="{{ .Params.description }}">
   <link rel="canonical" href="https://iitgn-fuss.github.io/ican-fdp/">
   
@@ -1200,25 +1200,25 @@
   {{- partial "navbar.html" . -}}
 
   <!-- QUICK NAVIGATION SUB-BAR (CLEAN, MINIMALIST, HIGH-PRECISION) -->
-  <nav class="quick-nav" aria-label="Section Navigation">
+  <nav class="quick-nav" aria-label="{{ .Params.labels.section_navigation | default "Section Navigation" }}">
     <div class="quick-nav-inner">
-      <a href="#about" class="quick-nav-brand" title="ICAN FDP 2026 - Back to top">
+      <a href="#about" class="quick-nav-brand" title="{{ .Params.nav_title | default .Title }} - {{ .Params.labels.back_to_top | default "Back to top" }}">
         <svg fill="none" height="18" viewBox="0 0 4 37" width="3" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
           <line stroke="#006FD1" stroke-width="4" x1="2" x2="2" y1="0.5" y2="36.5"></line>
         </svg>
-        <span>ICAN FDP 2026</span>
+        <span>{{ .Params.nav_title | default .Title }}</span>
       </a>
 
       <div class="quick-nav-menu-wrap">
         <ul class="quick-nav-menu">
-          <li><a href="#about" class="section-nav-link active">About</a></li>
-          <li><a href="#organizers" class="section-nav-link">Organizers</a></li>
-          <li><a href="#structure" class="section-nav-link">Structure</a></li>
-          <li><a href="#curriculum" class="section-nav-link">Curriculum</a></li>
-          <li><a href="#why-participate" class="section-nav-link">Why Participate?</a></li>
-          <li><a href="#who-can-apply" class="section-nav-link">Who Can Apply?</a></li>
-          <li><a href="#registration" class="section-nav-link">Registration</a></li>
-          <li><a href="#contact" class="section-nav-link">Contact Us</a></li>
+          <li><a href="#about" class="section-nav-link active">{{ .Params.section_titles.about | default "About" }}</a></li>
+          <li><a href="#organizers" class="section-nav-link">{{ .Params.section_titles.organizers | default "Organizers" }}</a></li>
+          <li><a href="#structure" class="section-nav-link">{{ .Params.section_titles.structure | default "Program Structure" }}</a></li>
+          <li><a href="#curriculum" class="section-nav-link">{{ .Params.section_titles.curriculum | default "Program Curriculum" }}</a></li>
+          <li><a href="#why-participate" class="section-nav-link">{{ .Params.section_titles.why_participate | default "Why Participate?" }}</a></li>
+          <li><a href="#who-can-apply" class="section-nav-link">{{ .Params.section_titles.who_can_apply | default "Who Can Apply?" }}</a></li>
+          <li><a href="#registration" class="section-nav-link">{{ .Params.section_titles.registration | default "Registration" }}</a></li>
+          <li><a href="#contact" class="section-nav-link">{{ .Params.section_titles.contact | default "Contact Us" }}</a></li>
           <!-- <li><a href="#sponsors" class="section-nav-link">Sponsors</a></li> -->
         </ul>
       </div>
@@ -1243,14 +1243,14 @@
             {{- with .Params.registration.deadline }}
             <div class="hero-schedule-list">
               <div class="schedule-phase-item deadline-item">
-                <span class="schedule-label deadline">Registration Deadline:</span>
+                <span class="schedule-label deadline">{{ $.Params.labels.registration_deadline | default "Registration Deadline:" }}</span>
                 {{- with $.Params.registration.previous_deadline }}
                 <del class="deadline-strike">{{ . }}</del>
                 {{- end }}
                 <span class="deadline-current-wrap">
                   <span class="schedule-date">{{ . }}</span>
                   {{- if $.Params.registration.previous_deadline }}
-                  <span class="deadline-extended-badge">Extended</span>
+                  <span class="deadline-extended-badge">{{ $.Params.labels.extended | default "Extended" }}</span>
                   {{- end }}
                 </span>
               </div>
@@ -1310,7 +1310,7 @@
         <svg fill="none" height="37" viewBox="0 0 4 37" width="4" xmlns="http://www.w3.org/2000/svg" class="accent-bar-svg" aria-hidden="true">
           <line stroke="#006FD1" stroke-width="4" x1="2" x2="2" y1="0.5" y2="36.5"></line>
         </svg>
-        <h2 class="section-title">Organizers</h2>
+        <h2 class="section-title">{{ .Params.section_titles.organizers | default "Organizers" }}</h2>
       </div>
 
       <div class="organizers-row">
@@ -1363,16 +1363,16 @@
         <svg fill="none" height="37" viewBox="0 0 4 37" width="4" xmlns="http://www.w3.org/2000/svg" class="accent-bar-svg" aria-hidden="true">
           <line stroke="#006FD1" stroke-width="4" x1="2" x2="2" y1="0.5" y2="36.5"></line>
         </svg>
-        <h2 class="section-title">Program Structure</h2>
+        <h2 class="section-title">{{ .Params.section_titles.structure | default "Program Structure" }}</h2>
       </div>
 
       {{- with .Params.structure.phase1 }}
       <!-- Phase 1: Online -->
       <h3 class="phase-subheading">{{ .title }}</h3>
       <div class="structure-meta">
-        <strong>Dates:</strong> {{ .dates }}
-        {{- with .platform }}<br><strong>Platform:</strong> {{ . }}{{- end }}
-        {{- with .mode }}<br><strong>Mode:</strong> {{ . }}{{- end }}
+        <strong>{{ $.Params.labels.dates | default "Dates:" }}</strong> {{ .dates }}
+        {{- with .platform }}<br><strong>{{ $.Params.labels.platform | default "Platform:" }}</strong> {{ . }}{{- end }}
+        {{- with .mode }}<br><strong>{{ $.Params.labels.mode | default "Mode:" }}</strong> {{ . }}{{- end }}
       </div>
       {{- with .summary }}
       <p class="intro-paragraph">
@@ -1381,7 +1381,7 @@
       {{- end }}
       
       {{- with .format }}
-      <div class="structure-label">Format:</div>
+      <div class="structure-label">{{ $.Params.labels.format | default "Format:" }}</div>
       <ul class="clean-list">
         {{- range . }}
         <li>{{ . }}</li>
@@ -1390,7 +1390,7 @@
       {{- end }}
 
       {{- with .certification }}
-      <div class="structure-label">Certification &amp; Selection:</div>
+      <div class="structure-label">{{ $.Params.labels.certification_selection | default "Certification & Selection:" }}</div>
       <ul class="clean-list">
         {{- range . }}
         <li>{{ . }}</li>
@@ -1403,10 +1403,10 @@
       <!-- Phase 2: Residential -->
       <h3 class="phase-subheading" style="margin-top: 24px;">{{ .title }}</h3>
       <div class="structure-meta">
-        <strong>Dates:</strong> {{ .dates }}
-        {{- with .mode }}<br><strong>Mode:</strong> {{ . }}{{- end }}
-        {{- with .platform }}<br><strong>Platform:</strong> {{ . }}{{- end }}
-        {{- with .location }}<br><strong>Location:</strong> {{ . }}{{- end }}
+        <strong>{{ $.Params.labels.dates | default "Dates:" }}</strong> {{ .dates }}
+        {{- with .mode }}<br><strong>{{ $.Params.labels.mode | default "Mode:" }}</strong> {{ . }}{{- end }}
+        {{- with .platform }}<br><strong>{{ $.Params.labels.platform | default "Platform:" }}</strong> {{ . }}{{- end }}
+        {{- with .location }}<br><strong>{{ $.Params.labels.location | default "Location:" }}</strong> {{ . }}{{- end }}
       </div>
       {{- with .summary }}
       <p class="intro-paragraph">
@@ -1415,7 +1415,7 @@
       {{- end }}
       
       {{- with .format }}
-      <div class="structure-label">Format:</div>
+      <div class="structure-label">{{ $.Params.labels.format | default "Format:" }}</div>
       <ul class="clean-list">
         {{- range . }}
         <li>{{ . }}</li>
@@ -1424,7 +1424,7 @@
       {{- end }}
 
       {{- with .support }}
-      <div class="structure-label">Resources &amp; Support:</div>
+      <div class="structure-label">{{ $.Params.labels.resources_support | default "Resources & Support:" }}</div>
       <ul class="clean-list">
         {{- range . }}
         <li>{{ . }}</li>
@@ -1443,7 +1443,7 @@
         <svg fill="none" height="37" viewBox="0 0 4 37" width="4" xmlns="http://www.w3.org/2000/svg" class="accent-bar-svg" aria-hidden="true">
           <line stroke="#006FD1" stroke-width="4" x1="2" x2="2" y1="0.5" y2="36.5"></line>
         </svg>
-        <h2 class="section-title">Program Curriculum</h2>
+        <h2 class="section-title">{{ .Params.section_titles.curriculum | default "Program Curriculum" }}</h2>
       </div>
 
       <ul class="curriculum-clean-list">
@@ -1470,7 +1470,7 @@
         <svg fill="none" height="37" viewBox="0 0 4 37" width="4" xmlns="http://www.w3.org/2000/svg" class="accent-bar-svg" aria-hidden="true">
           <line stroke="#006FD1" stroke-width="4" x1="2" x2="2" y1="0.5" y2="36.5"></line>
         </svg>
-        <h2 class="section-title">Why Participate?</h2>
+        <h2 class="section-title">{{ .Params.section_titles.why_participate | default "Why Participate?" }}</h2>
       </div>
 
       <ul class="clean-list">
@@ -1489,7 +1489,7 @@
         <svg fill="none" height="37" viewBox="0 0 4 37" width="4" xmlns="http://www.w3.org/2000/svg" class="accent-bar-svg" aria-hidden="true">
           <line stroke="#006FD1" stroke-width="4" x1="2" x2="2" y1="0.5" y2="36.5"></line>
         </svg>
-        <h2 class="section-title">Who Can Apply?</h2>
+        <h2 class="section-title">{{ .Params.section_titles.who_can_apply | default "Who Can Apply?" }}</h2>
       </div>
 
       <ul class="clean-list">
@@ -1508,7 +1508,7 @@
         <svg fill="none" height="37" viewBox="0 0 4 37" width="4" xmlns="http://www.w3.org/2000/svg" class="accent-bar-svg" aria-hidden="true">
           <line stroke="#006FD1" stroke-width="4" x1="2" x2="2" y1="0.5" y2="36.5"></line>
         </svg>
-        <h2 class="section-title">Registration</h2>
+        <h2 class="section-title">{{ .Params.section_titles.registration | default "Registration" }}</h2>
       </div>
 
       {{- with .Params.registration.callout }}
@@ -1536,14 +1536,14 @@
           <line x1="3" y1="10" x2="21" y2="10"></line>
         </svg>
         <span class="reg-deadline-content">
-          <span class="reg-deadline-label">Registration Deadline:</span>
+          <span class="reg-deadline-label">{{ $.Params.labels.registration_deadline | default "Registration Deadline:" }}</span>
           {{- with $.Params.registration.previous_deadline }}
           <del class="deadline-strike">{{ . }}</del>
           {{- end }}
           <span class="deadline-current-wrap">
             <strong class="reg-deadline-date">{{ . }}</strong>
             {{- if $.Params.registration.previous_deadline }}
-            <span class="deadline-extended-badge">Extended</span>
+            <span class="deadline-extended-badge">{{ $.Params.labels.extended | default "Extended" }}</span>
             {{- end }}
           </span>
         </span>
@@ -1560,13 +1560,13 @@
         <svg fill="none" height="37" viewBox="0 0 4 37" width="4" xmlns="http://www.w3.org/2000/svg" class="accent-bar-svg" aria-hidden="true">
           <line stroke="#006FD1" stroke-width="4" x1="2" x2="2" y1="0.5" y2="36.5"></line>
         </svg>
-        <h2 class="section-title">Contact Us</h2>
+        <h2 class="section-title">{{ .Params.section_titles.contact | default "Contact Us" }}</h2>
       </div>
 
       <div class="contact-row">
         <div class="contact-left">
           <p class="intro-paragraph" style="margin-bottom: 0;">
-            For any questions or clarifications, feel free to reach out to us at <a
+            {{ .Params.contact.prompt | default "For any questions or clarifications, feel free to reach out to us at" }} <a
               href="mailto:{{ .Params.contact.email | default " abhishek.b@iitgn.ac.in" }}"><strong>{{ .Params.contact.email |
                 default "abhishek.b@iitgn.ac.in" }}</strong></a>
           </p>
