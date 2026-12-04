@@ -5,6 +5,10 @@ tags: ["research", "publications"]
 ---
 ## 2027
 
+**[“The Most Frustrating Thing I’ve Ever Worked On”: Data-driven Understanding of Developer Challenges in Consent Management Implementation within Web Ecosystem](#)**\
+Gayatri Priyadarsini Kancherla, Subhrajit Das, Rajdeep Ghosh, Mainack Mondal, Abhishek Bichhawat\
+*36th USENIX Security Symposium (USENIX Security 27)*, August 2027
+
 **["DigitsOnTurbo: Leveraging SIMD for Accelerating Large-number Arithmetic"](https://dl.acm.org/doi/10.1145/3845814.3850035)**   
 Subhrajit Das, Abhishek Bichhawat, Yuvraj Patel   
 *The 32nd ACM International Conference on Architectural Support for Programming Languages and Operating Systems (ASPLOS)*, April 2027
