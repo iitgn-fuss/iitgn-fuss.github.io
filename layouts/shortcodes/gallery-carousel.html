@@ -1,18 +1,54 @@
-{{- $slides := slice -}}
+{{- $maxPerPost := 3 -}}
+{{- $postGroups := slice -}}
+{{- $fallbackSlides := slice -}}
 {{- $pages := where .Site.RegularPages "Section" "misc" -}}
 {{- /* Photos live in content/misc/gallery/, i.e. resources of the misc section,
        so they can be resized here instead of shipping the multi-MB originals. */ -}}
 {{- $misc := site.GetPage "/misc" -}}
 {{- range $page := $pages.ByDate.Reverse -}}
-  {{- $matches := findRE `!\[.*?\]\(.*?\)` $page.RawContent -}}
+  {{- $cleanContent := replaceRE `(?s)<!--.*?-->` "" $page.RawContent -}}
+  {{- $matches := findRE `!\[.*?\]\(.*?\)` $cleanContent -}}
+  {{- $pageSlides := slice -}}
+  {{- $dateStr := $page.Date.Format "Jan 2006" -}}
   {{- range $match := $matches -}}
     {{- $alt := replaceRE `^!\[(.*?)\]\((.*?)\)$` "$1" $match -}}
     {{- $url := replaceRE `^!\[(.*?)\]\((.*?)\)$` "$2" $match -}}
-    {{- $slides = $slides | append (dict "url" $url "caption" $alt "pageUrl" $page.RelPermalink "pageTitle" $page.Title "date" ($page.Date.Format "Jan 2006")) -}}
+    {{- $displayCaption := replaceRE `\s*\d+$` "" $alt -}}
+    {{- if or (eq $displayCaption "") (eq $displayCaption "Image") -}}
+      {{- $displayCaption = $page.Title -}}
+    {{- end -}}
+    {{- $src := $url | relURL -}}
+    {{- $srcset := "" -}}
+    {{- $blur := $src -}}
+    {{- $valid := true -}}
+    {{- if strings.HasPrefix $url "/misc/" -}}
+      {{- $valid = false -}}
+      {{- with $misc -}}
+        {{- with .Resources.GetMatch (strings.TrimPrefix "/misc/" $url) -}}
+          {{- $valid = true -}}
+          {{- $small := . -}}{{- $large := . -}}
+          {{- if gt .Width 640 -}}{{- $small = .Resize "640x q80" -}}{{- end -}}
+          {{- if gt .Width 1280 -}}{{- $large = .Resize "1280x q80" -}}{{- end -}}
+          {{- $src = $small.RelPermalink -}}
+          {{- $srcset = printf "%s %dw, %s %dw" $small.RelPermalink $small.Width $large.RelPermalink $large.Width -}}
+          {{- $blur = (.Resize "48x q60").RelPermalink -}}
+        {{- end -}}
+      {{- end -}}
+    {{- end -}}
+    {{- if $valid -}}
+      {{- $item := dict "src" $src "srcset" $srcset "blur" $blur "caption" $displayCaption "pageUrl" $page.RelPermalink "date" $dateStr -}}
+      {{- $pageSlides = $pageSlides | append $item -}}
+    {{- end -}}
+  {{- end -}}
+  {{- if gt (len $pageSlides) 0 -}}
+    {{- $postGroups = $postGroups | append (dict "slides" $pageSlides) -}}
+    {{- range (first $maxPerPost $pageSlides) -}}
+      {{- $fallbackSlides = $fallbackSlides | append . -}}
+    {{- end -}}
   {{- end -}}
 {{- end -}}
 
-{{- if gt (len $slides) 0 -}}
+{{- if gt (len $fallbackSlides) 0 -}}
   <section class="gallery-carousel" aria-label="Life at FUSS photo gallery">
     <div
       class="gallery-carousel__track"
@@ -21,30 +57,14 @@
       role="list"
       aria-label="Life at FUSS photos. Use the left and right arrow keys to browse."
     >
-      {{- range $index, $slide := $slides -}}
-        {{- $displayCaption := replaceRE `\s*\d+$` "" $slide.caption -}}
-        {{- if or (eq $displayCaption "") (eq $displayCaption "Image") -}}
-          {{- $displayCaption = $slide.pageTitle -}}
-        {{- end -}}
-        {{- $src := $slide.url | relURL -}}
-        {{- $srcset := "" -}}
-        {{- $blur := $src -}}
-        {{- with $misc -}}
-          {{- with .Resources.GetMatch (strings.TrimPrefix "/misc/" $slide.url) -}}
-            {{- $small := . -}}{{- $large := . -}}
-            {{- if gt .Width 640 -}}{{- $small = .Resize "640x q80" -}}{{- end -}}
-            {{- if gt .Width 1280 -}}{{- $large = .Resize "1280x q80" -}}{{- end -}}
-            {{- $src = $small.RelPermalink -}}
-            {{- $srcset = printf "%s %dw, %s %dw" $small.RelPermalink $small.Width $large.RelPermalink $large.Width -}}
-            {{- $blur = (.Resize "48x q60").RelPermalink -}}
-          {{- end -}}
-        {{- end -}}
-        <article class="gallery-carousel__slide" role="listitem" aria-roledescription="slide" aria-label="Photo {{ add $index 1 }} of {{ len $slides }}">
+      <noscript>
+      {{- range $index, $slide := $fallbackSlides -}}
+        <article class="gallery-carousel__slide" role="listitem" aria-roledescription="slide" aria-label="Photo {{ add $index 1 }} of {{ len $fallbackSlides }}">
           <a class="gallery-carousel__card" href="{{ $slide.pageUrl }}">
             <figure class="gallery-carousel__figure">
               <img
                 class="gallery-carousel__bg-blur"
-                src="{{ $blur }}"
+                src="{{ $slide.blur }}"
                 alt=""
                 aria-hidden="true"
                 loading="lazy"
@@ -52,9 +72,9 @@
               >
               <img
                 class="gallery-carousel__image"
-                src="{{ $src }}"
-                {{ with $srcset }}srcset="{{ . }}" sizes="(max-width: 640px) 86vw, min(44vw, 42rem)"{{ end }}
-                alt="{{ $displayCaption }}"
+                src="{{ $slide.src }}"
+                {{ with $slide.srcset }}srcset="{{ . }}" sizes="(max-width: 640px) 86vw, min(44vw, 42rem)"{{ end }}
+                alt="{{ $slide.caption }}"
                 loading="lazy"
                 decoding="async"
               >
@@ -63,13 +83,14 @@
                   {{ with $slide.date }}
                     <span class="gallery-carousel__date-tag">{{ . }}</span>
                   {{ end }}
-                  <span class="gallery-carousel__title">{{ $displayCaption }}</span>
+                  <span class="gallery-carousel__title">{{ $slide.caption }}</span>
                 </div>
               </figcaption>
             </figure>
           </a>
         </article>
       {{- end -}}
+      </noscript>
     </div>
 
     <div class="gallery-carousel__footer">
@@ -80,7 +101,7 @@
             <path d="m14 18-6-6 6-6"></path>
           </svg>
         </button>
-        <output class="gallery-carousel__status" data-carousel-status aria-live="polite">1 / {{ len $slides }}</output>
+        <output class="gallery-carousel__status" data-carousel-status aria-live="polite">1 / {{ len $fallbackSlides }}</output>
         <button class="gallery-carousel__control" type="button" data-carousel-autoplay aria-pressed="true" aria-label="Pause automatic scrolling">
           <svg aria-hidden="true" data-carousel-autoplay-icon viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round">
             <path d="M8 6v12M16 6v12"></path>
@@ -99,20 +120,109 @@
     (() => {
       const carousel = document.currentScript.previousElementSibling;
       const track = carousel?.querySelector(".gallery-carousel__track");
-      const slides = track ? Array.from(track.querySelectorAll(".gallery-carousel__slide")) : [];
-      const images = track ? Array.from(track.querySelectorAll(".gallery-carousel__image")) : [];
       const previousButton = carousel?.querySelector("[data-carousel-previous]");
       const nextButton = carousel?.querySelector("[data-carousel-next]");
       const status = carousel?.querySelector("[data-carousel-status]");
       const autoplayButton = carousel?.querySelector("[data-carousel-autoplay]");
       const autoplayIcon = carousel?.querySelector("[data-carousel-autoplay-icon]");
 
-      if (!track || slides.length === 0 || !previousButton || !nextButton || !status) return;
+      if (!track || !previousButton || !nextButton || !status) return;
+
+      const maxPerPost = {{ $maxPerPost }};
+      const postGroups = {{ $postGroups }};
+
+      // Pick at most maxPerPost random distinct slides per misc post on every page view,
+      // preserving their natural story order within the post.
+      const sampleSlides = (items, limit) => {
+        if (items.length <= limit) return items;
+        const indices = items.map((_, i) => i);
+        for (let i = indices.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          const tmp = indices[i];
+          indices[i] = indices[j];
+          indices[j] = tmp;
+        }
+        return indices.slice(0, limit).sort((a, b) => a - b).map((i) => items[i]);
+      };
+
+      const selectedSlides = [];
+      postGroups.forEach((group) => {
+        if (!Array.isArray(group.slides) || group.slides.length === 0) return;
+        selectedSlides.push(...sampleSlides(group.slides, maxPerPost));
+      });
+
+      if (selectedSlides.length === 0) return;
+
+      const fragment = document.createDocumentFragment();
+      selectedSlides.forEach((slide, index) => {
+        const article = document.createElement("article");
+        article.className = "gallery-carousel__slide";
+        article.setAttribute("role", "listitem");
+        article.setAttribute("aria-roledescription", "slide");
+        article.setAttribute("aria-label", `Photo ${index + 1} of ${selectedSlides.length}`);
+
+        const link = document.createElement("a");
+        link.className = "gallery-carousel__card";
+        link.href = slide.pageUrl;
+
+        const figure = document.createElement("figure");
+        figure.className = "gallery-carousel__figure";
+
+        const blurImg = document.createElement("img");
+        blurImg.className = "gallery-carousel__bg-blur";
+        blurImg.src = slide.blur;
+        blurImg.alt = "";
+        blurImg.setAttribute("aria-hidden", "true");
+        blurImg.loading = index < 2 ? "eager" : "lazy";
+        blurImg.decoding = "async";
+
+        const mainImg = document.createElement("img");
+        mainImg.className = "gallery-carousel__image";
+        mainImg.src = slide.src;
+        if (slide.srcset) {
+          mainImg.srcset = slide.srcset;
+          mainImg.sizes = "(max-width: 640px) 86vw, min(44vw, 42rem)";
+        }
+        mainImg.alt = slide.caption;
+        mainImg.loading = index < 2 ? "eager" : "lazy";
+        mainImg.decoding = "async";
+
+        const figcaption = document.createElement("figcaption");
+        figcaption.className = "gallery-carousel__caption";
+
+        const captionContent = document.createElement("div");
+        captionContent.className = "gallery-carousel__caption-content";
+
+        if (slide.date) {
+          const dateTag = document.createElement("span");
+          dateTag.className = "gallery-carousel__date-tag";
+          dateTag.textContent = slide.date;
+          captionContent.appendChild(dateTag);
+        }
+
+        const titleSpan = document.createElement("span");
+        titleSpan.className = "gallery-carousel__title";
+        titleSpan.textContent = slide.caption;
+        captionContent.appendChild(titleSpan);
+
+        figcaption.appendChild(captionContent);
+        figure.appendChild(blurImg);
+        figure.appendChild(mainImg);
+        figure.appendChild(figcaption);
+        link.appendChild(figure);
+        article.appendChild(link);
+        fragment.appendChild(article);
+      });
+
+      track.appendChild(fragment);
+
+      const slides = Array.from(track.querySelectorAll(".gallery-carousel__slide"));
+      const images = Array.from(track.querySelectorAll(".gallery-carousel__image"));
 
       const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-      const autoAdvanceDelay = 4000;
+      const autoAdvanceDelay = 3000;
       // After the visitor acts (click, key, drag) wait longer before autoplay takes over again.
-      const resumeDelay = 8000;
+      const resumeDelay = 6000;
       const canHover = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
       let isHovered = false;
       let activeIndex = 0;
